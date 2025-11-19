@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Nursing Dashboard</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      transition: background 0.5s ease, color 0.5s ease;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #1a202c;
+    }
+
+    body.dark-mode {
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      color: #e2e8f0;
+    }
+
+    /* Login Page Styles */
+    .login-page {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 450px;
+      animation: fadeInScale 0.8s ease-out;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 30px;
+      padding: 3rem 2.5rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      animation: rotate 10s linear infinite;
+    }
+
+    @keyframes rotate {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .login-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-icon {
+      text-align: center;
+      font-size: 5rem;
+      margin-bottom: 1.5rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+
+    .login-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: white;
+      animation: slideDown 0.8s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-subtitle {
+      text-align: center;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 2rem;
+      animation: slideDown 0.8s ease-out 0.2s backwards;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+      animation: slideInRight 0.6s ease-out backwards;
+    }
+
+    .form-group:nth-child(1) { animation-delay: 0.3s; }
+    .form-group:nth-child(2) { animation-delay: 0.4s; }
+    .form-group:nth-child(3) { animation-delay: 0.5s; }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 15px;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .form-input:focus {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 1.2rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 15px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+      position: relative;
+      overflow: hidden;
+      animation: slideInRight 0.6s ease-out 0.6s backwards;
+    }
+
+    .login-button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .login-button:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .login-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .login-button:active {
+      transform: translateY(-1px);
+    }
+
+    .login-button span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Dashboard Styles */
+    .dashboard-page {
+      display: none;
+    }
+
+    .dashboard-page.active {
+      display: block;
+    }
+
+    .container {
+      min-height: 100%;
+      padding: 2rem;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+      animation: slideDown 0.8s ease-out;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-content h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #fff, #e0e7ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    .header-content p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      color: white;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .dark-mode-toggle, .logout-button {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50px;
+      padding: 0.8rem 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+      color: white;
+    }
+
+    .dark-mode-toggle:hover, .logout-button:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeInUp 0.8s ease-out backwards;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+
+    .stat-card:hover::before {
+      transform: translateX(100%);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .stat-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #fff, #a0aec0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      opacity: 0.8;
+      color: white;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .data-section {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      animation: fadeIn 1s ease-out 0.5s backwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .data-list {
+      list-style: none;
+    }
+
+    .data-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      animation: slideInRight 0.6s ease-out backwards;
+    }
+
+    .data-item:nth-child(1) { animation-delay: 0.6s; }
+    .data-item:nth-child(2) { animation-delay: 0.7s; }
+    .data-item:nth-child(3) { animation-delay: 0.8s; }
+    .data-item:nth-child(4) { animation-delay: 0.9s; }
+    .data-item:nth-child(5) { animation-delay: 1s; }
+
+    .data-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateX(-10px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: white;
+    }
+
+    .item-detail {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 0.3rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    .status-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+
+    .status-break {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+
+    .status-off {
+      background: linear-gradient(135deg, #6b7280, #4b5563);
+      color: white;
+    }
+
+    .status-stable {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+
+    .status-critical {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+    }
+
+    .status-monitoring {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+
+    .shift-badge {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+    }
+
+    .floating-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 15s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) translateX(0);
+      }
+      25% {
+        transform: translateY(-100px) translateX(50px);
+      }
+      50% {
+        transform: translateY(-200px) translateX(-50px);
+      }
+      75% {
+        transform: translateY(-100px) translateX(50px);
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      25% {
+        transform: translateX(-10px);
+      }
+      75% {
+        transform: translateX(10px);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .header-content h1 {
+        font-size: 2rem;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .login-card {
+        padding: 2rem 1.5rem;
+      }
+
+      .login-title {
+        font-size: 1.5rem;
+      }
+
+      .item-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Detail Modal Styles */
+    .detail-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 2rem;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .detail-modal.active {
+      display: flex;
+    }
+
+    .detail-content {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 25px;
+      padding: 2.5rem;
+      max-width: 600px;
+      width: 100%;
+      max-height: 80%;
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.4s ease-out;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .detail-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .detail-subtitle {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .close-button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.5rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .close-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: rotate(90deg) scale(1.1);
+    }
+
+    .detail-info {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .info-row {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1.2rem;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .info-row:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateX(-5px);
+    }
+
+    .info-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: 1.2rem;
+      color: white;
+      font-weight: 600;
+    }
+
+    .data-item {
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .stat-card {
+        padding: 1.5rem;
+      }
+
+      .stat-icon {
+        font-size: 2.5rem;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+      }
+
+      .data-section {
+        padding: 1.5rem;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+      }
+
+      .detail-content {
+        padding: 1.5rem;
+        max-height: 90%;
+      }
+
+      .detail-title {
+        font-size: 1.5rem;
+      }
+
+      .detail-modal {
+        padding: 1rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="floating-particles" id="particles"></div><!-- Login Page -->
+  <div class="login-page" id="loginPage">
+   <div class="login-container">
+    <div class="login-card">
+     <div class="login-content">
+      <div class="login-icon">
+       🏥
+      </div>
+      <h1 class="login-title" id="loginTitle">نظام إدارة التمريض</h1>
+      <p class="login-subtitle" id="loginSubtitle">مرحباً بك في لوحة التحكم</p>
+      <form id="loginForm">
+       <div class="form-group"><label for="username" class="form-label" id="usernameLabel">اسم المستخدم</label> <input type="text" id="username" class="form-input" placeholder="أدخل اسم المستخدم" required>
+       </div>
+       <div class="form-group"><label for="password" class="form-label" id="passwordLabel">كلمة المرور</label> <input type="password" id="password" class="form-input" placeholder="أدخل كلمة المرور" required>
+       </div><button type="submit" class="login-button"> <span>🔐 تسجيل الدخول</span> </button>
+      </form>
+     </div>
+    </div>
+   </div>
+  </div><!-- Dashboard Page -->
+  <div class="dashboard-page" id="dashboardPage">
+   <div class="container">
+    <header class="header">
+     <div class="header-content">
+      <h1 id="mainTitle">لوحة بيانات التمريض</h1>
+      <p id="hospitalName">مستشفى الرعاية الصحية المتقدمة</p>
+     </div>
+     <div class="header-actions"><button class="dark-mode-toggle" id="themeToggle"> <span id="themeIcon">🌙</span> <span id="themeText">الوضع الداكن</span> </button> <button class="logout-button" id="logoutButton"> <span>🚪</span> <span>تسجيل الخروج</span> </button>
+     </div>
+    </header>
+    <div class="stats-grid">
+     <div class="stat-card">
+      <div class="stat-icon">
+       👨‍⚕️
+      </div>
+      <div class="stat-value" id="activeNursesCount">
+       24
+      </div>
+      <div class="stat-label" id="activeNursesLabel">
+       الممرضين النشطين
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-icon">
+       🏥
+      </div>
+      <div class="stat-value" id="patientsCount">
+       156
+      </div>
+      <div class="stat-label" id="patientsLabel">
+       المرضى تحت الرعاية
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-icon">
+       ⏰
+      </div>
+      <div class="stat-value" id="shiftsCount">
+       3
+      </div>
+      <div class="stat-label" id="shiftsLabel">
+       المناوبات اليوم
+      </div>
+     </div>
+     <div class="stat-card">
+      <div class="stat-icon">
+       🔔
+      </div>
+      <div class="stat-value" id="alertsCount">
+       5
+      </div>
+      <div class="stat-label" id="alertsLabel">
+       التنبيهات النشطة
+      </div>
+     </div>
+    </div>
+    <div class="content-grid">
+     <section class="data-section">
+      <h2 class="section-title">👨‍⚕️ الممرضين</h2>
+      <ul class="data-list">
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">د. فاطمة محمد</span> <span class="status-badge status-active">نشط</span>
+        </div>
+        <div class="item-detail">
+         📍 العناية المركزة | <span class="shift-badge">صباحي</span> | 8 مرضى
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">أ. أحمد علي</span> <span class="status-badge status-active">نشط</span>
+        </div>
+        <div class="item-detail">
+         📍 الطوارئ | <span class="shift-badge">صباحي</span> | 12 مريض
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">د. سارة حسن</span> <span class="status-badge status-break">استراحة</span>
+        </div>
+        <div class="item-detail">
+         📍 الأطفال | <span class="shift-badge">مسائي</span> | 6 مرضى
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">أ. محمد يوسف</span> <span class="status-badge status-active">نشط</span>
+        </div>
+        <div class="item-detail">
+         📍 الجراحة | <span class="shift-badge">صباحي</span> | 10 مرضى
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">د. نور الدين</span> <span class="status-badge status-off">غير متاح</span>
+        </div>
+        <div class="item-detail">
+         📍 القلب | <span class="shift-badge">ليلي</span> | 0 مرضى
+        </div></li>
+      </ul>
+     </section>
+     <section class="data-section">
+      <h2 class="section-title">🏥 المرضى</h2>
+      <ul class="data-list">
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">محمد أحمد السيد</span> <span class="status-badge status-stable">مستقر</span>
+        </div>
+        <div class="item-detail">
+         🛏️ غرفة 201 | 👨‍⚕️ د. فاطمة محمد | العناية المركزة
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">عائشة حسن علي</span> <span class="status-badge status-critical">حالة حرجة</span>
+        </div>
+        <div class="item-detail">
+         🛏️ غرفة 105 | 👨‍⚕️ أ. أحمد علي | الطوارئ
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">يوسف محمود إبراهيم</span> <span class="status-badge status-monitoring">تحت المراقبة</span>
+        </div>
+        <div class="item-detail">
+         🛏️ غرفة 302 | 👨‍⚕️ د. سارة حسن | الأطفال
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">مريم عبدالله خالد</span> <span class="status-badge status-stable">مستقر</span>
+        </div>
+        <div class="item-detail">
+         🛏️ غرفة 405 | 👨‍⚕️ أ. محمد يوسف | الجراحة
+        </div></li>
+       <li class="data-item">
+        <div class="item-header"><span class="item-name">خالد صالح محمد</span> <span class="status-badge status-monitoring">تحت المراقبة</span>
+        </div>
+        <div class="item-detail">
+         🛏️ غرفة 203 | 👨‍⚕️ د. فاطمة محمد | العناية المركزة
+        </div></li>
+      </ul>
+     </section>
+    </div>
+   </div>
+  </div><!-- Detail Modal -->
+  <div class="detail-modal" id="detailModal">
+   <div class="detail-content">
+    <div class="detail-header">
+     <div>
+      <h2 class="detail-title" id="detailTitle"></h2>
+      <p class="detail-subtitle" id="detailSubtitle"></p>
+     </div><button class="close-button" id="closeModal">✕</button>
+    </div>
+    <div class="detail-info" id="detailInfo"></div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: '#667eea',
+      surface_color: '#ffffff',
+      text_color: '#1a202c',
+      primary_action_color: '#764ba2',
+      secondary_action_color: '#10b981',
+      main_title: 'لوحة بيانات التمريض',
+      hospital_name: 'مستشفى الرعاية الصحية المتقدمة',
+      active_nurses_label: 'الممرضين النشطين',
+      patients_label: 'المرضى تحت الرعاية',
+      shifts_label: 'المناوبات اليوم',
+      alerts_label: 'الإشعارات النشطة',
+      login_title: 'نظام إدارة التمريض',
+      login_subtitle: 'مرحباً بك في لوحة التحكم',
+      username_label: 'اسم المستخدم',
+      password_label: 'كلمة المرور'
+    };
+
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.width = Math.random() * 100 + 50 + 'px';
+        particle.style.height = particle.style.width;
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 15 + 's';
+        particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    createParticles();
+
+    // Login functionality - Fixed
+    const loginForm = document.getElementById('loginForm');
+    const loginPage = document.getElementById('loginPage');
+    const dashboardPage = document.getElementById('dashboardPage');
+    const logoutButton = document.getElementById('logoutButton');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+
+    // Set default username to "anas ebrahim"
+    if (usernameInput) {
+      usernameInput.value = 'anas ebrahim';
+    }
+
+    // Handle login form submission
+    if (loginForm) {
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+        
+        // Simple validation - accept any non-empty username and password
+        if (username && password) {
+          // Hide login page with animation
+          loginPage.style.animation = 'fadeOut 0.5s ease-out forwards';
+          
+          setTimeout(() => {
+            loginPage.style.display = 'none';
+            dashboardPage.style.display = 'block';
+            dashboardPage.classList.add('active');
+            
+            // Reset animation
+            loginPage.style.animation = '';
+          }, 500);
+        } else {
+          // Show inline error message
+          showLoginError('الرجاء إدخال اسم المستخدم وكلمة المرور');
+        }
+      });
+    }
+
+    // Handle logout
+    if (logoutButton) {
+      logoutButton.addEventListener('click', () => {
+        // Hide dashboard with animation
+        dashboardPage.style.animation = 'fadeOut 0.5s ease-out forwards';
+        
+        setTimeout(() => {
+          dashboardPage.classList.remove('active');
+          dashboardPage.style.display = 'none';
+          loginPage.style.display = 'flex';
+          
+          // Reset form
+          usernameInput.value = 'anas ebrahim';
+          passwordInput.value = '';
+          
+          // Reset animation
+          dashboardPage.style.animation = '';
+        }, 500);
+      });
+    }
+
+    // Function to show login error (inline notification)
+    function showLoginError(message) {
+      // Remove existing error if any
+      const existingError = document.querySelector('.login-error');
+      if (existingError) {
+        existingError.remove();
+      }
+
+      // Create error message element
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'login-error';
+      errorDiv.style.cssText = `
+        background: rgba(239, 68, 68, 0.2);
+        border: 1px solid rgba(239, 68, 68, 0.5);
+        color: white;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-top: 1rem;
+        text-align: center;
+        animation: shake 0.5s ease-in-out;
+      `;
+      errorDiv.textContent = message;
+
+      // Add to form
+      loginForm.appendChild(errorDiv);
+
+      // Remove after 3 seconds
+      setTimeout(() => {
+        errorDiv.style.animation = 'fadeOut 0.5s ease-out forwards';
+        setTimeout(() => errorDiv.remove(), 500);
+      }, 3000);
+    }
+
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const body = document.body;
+
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+      
+      if (body.classList.contains('dark-mode')) {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'الوضع الفاتح';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'الوضع الداكن';
+      }
+    });
+
+    // Detail Modal functionality
+    const detailModal = document.getElementById('detailModal');
+    const closeModal = document.getElementById('closeModal');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailSubtitle = document.getElementById('detailSubtitle');
+    const detailInfo = document.getElementById('detailInfo');
+
+    // Nurses data
+    const nursesData = [
+      {
+        name: 'د. فاطمة محمد',
+        status: 'نشط',
+        department: 'العناية المركزة',
+        shift: 'صباحي',
+        patients: '8 مرضى',
+        phone: '0123456789',
+        email: 'fatma.m@hospital.com',
+        experience: '12 سنة',
+        specialization: 'عناية حرجة',
+        startTime: '8:00 صباحاً',
+        endTime: '4:00 مساءً'
+      },
+      {
+        name: 'أ. أحمد علي',
+        status: 'نشط',
+        department: 'الطوارئ',
+        shift: 'صباحي',
+        patients: '12 مريض',
+        phone: '0123456790',
+        email: 'ahmed.a@hospital.com',
+        experience: '8 سنوات',
+        specialization: 'طوارئ وإسعافات',
+        startTime: '8:00 صباحاً',
+        endTime: '4:00 مساءً'
+      },
+      {
+        name: 'د. سارة حسن',
+        status: 'استراحة',
+        department: 'الأطفال',
+        shift: 'مسائي',
+        patients: '6 مرضى',
+        phone: '0123456791',
+        email: 'sara.h@hospital.com',
+        experience: '10 سنوات',
+        specialization: 'تمريض أطفال',
+        startTime: '4:00 مساءً',
+        endTime: '12:00 منتصف الليل'
+      },
+      {
+        name: 'أ. محمد يوسف',
+        status: 'نشط',
+        department: 'الجراحة',
+        shift: 'صباحي',
+        patients: '10 مرضى',
+        phone: '0123456792',
+        email: 'mohamed.y@hospital.com',
+        experience: '15 سنة',
+        specialization: 'تمريض جراحي',
+        startTime: '8:00 صباحاً',
+        endTime: '4:00 مساءً'
+      },
+      {
+        name: 'د. نور الدين',
+        status: 'غير متاح',
+        department: 'القلب',
+        shift: 'ليلي',
+        patients: '0 مرضى',
+        phone: '0123456793',
+        email: 'nour.d@hospital.com',
+        experience: '7 سنوات',
+        specialization: 'قلب وأوعية',
+        startTime: '12:00 منتصف الليل',
+        endTime: '8:00 صباحاً'
+      }
+    ];
+
+    // Patients data
+    const patientsData = [
+      {
+        name: 'محمد أحمد السيد',
+        status: 'مستقر',
+        room: 'غرفة 201',
+        nurse: 'د. فاطمة محمد',
+        department: 'العناية المركزة',
+        age: '45 سنة',
+        bloodType: 'O+',
+        diagnosis: 'مشاكل تنفسية',
+        admissionDate: '15 يناير 2024',
+        medications: 'مضادات حيوية، مسكنات'
+      },
+      {
+        name: 'عائشة حسن علي',
+        status: 'حالة حرجة',
+        room: 'غرفة 105',
+        nurse: 'أ. أحمد علي',
+        department: 'الطوارئ',
+        age: '62 سنة',
+        bloodType: 'A+',
+        diagnosis: 'جلطة قلبية',
+        admissionDate: '20 يناير 2024',
+        medications: 'مسيلات دم، أدوية قلب'
+      },
+      {
+        name: 'يوسف محمود إبراهيم',
+        status: 'تحت المراقبة',
+        room: 'غرفة 302',
+        nurse: 'د. سارة حسن',
+        department: 'الأطفال',
+        age: '8 سنوات',
+        bloodType: 'B+',
+        diagnosis: 'التهاب رئوي',
+        admissionDate: '18 يناير 2024',
+        medications: 'مضادات حيوية، خافض حرارة'
+      },
+      {
+        name: 'مريم عبدالله خالد',
+        status: 'مستقر',
+        room: 'غرفة 405',
+        nurse: 'أ. محمد يوسف',
+        department: 'الجراحة',
+        age: '35 سنة',
+        bloodType: 'AB+',
+        diagnosis: 'عملية جراحية بسيطة',
+        admissionDate: '19 يناير 2024',
+        medications: 'مسكنات، مضادات التهاب'
+      },
+      {
+        name: 'خالد صالح محمد',
+        status: 'تحت المراقبة',
+        room: 'غرفة 203',
+        nurse: 'د. فاطمة محمد',
+        department: 'العناية المركزة',
+        age: '52 سنة',
+        bloodType: 'O-',
+        diagnosis: 'سكري وضغط مرتفع',
+        admissionDate: '17 يناير 2024',
+        medications: 'أنسولين، أدوية ضغط'
+      }
+    ];
+
+    // Close modal
+    closeModal.addEventListener('click', () => {
+      detailModal.classList.remove('active');
+    });
+
+    // Close modal on background click
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) {
+        detailModal.classList.remove('active');
+      }
+    });
+
+    // Show nurse details
+    function showNurseDetails(index) {
+      const nurse = nursesData[index];
+      detailTitle.textContent = nurse.name;
+      detailSubtitle.textContent = `${nurse.department} - ${nurse.shift}`;
+      
+      detailInfo.innerHTML = `
+        <div class="info-row">
+          <div class="info-label">🏥 القسم</div>
+          <div class="info-value">${nurse.department}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">⏰ المناوبة</div>
+          <div class="info-value">${nurse.shift} (${nurse.startTime} - ${nurse.endTime})</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">📊 الحالة</div>
+          <div class="info-value">${nurse.status}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">👥 عدد المرضى</div>
+          <div class="info-value">${nurse.patients}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">🎓 التخصص</div>
+          <div class="info-value">${nurse.specialization}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">📅 سنوات الخبرة</div>
+          <div class="info-value">${nurse.experience}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">📞 الهاتف</div>
+          <div class="info-value">${nurse.phone}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">✉️ البريد الإلكتروني</div>
+          <div class="info-value">${nurse.email}</div>
+        </div>
+      `;
+      
+      detailModal.classList.add('active');
+    }
+
+    // Show patient details
+    function showPatientDetails(index) {
+      const patient = patientsData[index];
+      detailTitle.textContent = patient.name;
+      detailSubtitle.textContent = `${patient.room} - ${patient.department}`;
+      
+      detailInfo.innerHTML = `
+        <div class="info-row">
+          <div class="info-label">🛏️ رقم الغرفة</div>
+          <div class="info-value">${patient.room}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">📊 الحالة</div>
+          <div class="info-value">${patient.status}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">🏥 القسم</div>
+          <div class="info-value">${patient.department}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">👨‍⚕️ الممرض المسؤول</div>
+          <div class="info-value">${patient.nurse}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">🎂 العمر</div>
+          <div class="info-value">${patient.age}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">🩸 فصيلة الدم</div>
+          <div class="info-value">${patient.bloodType}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">🔬 التشخيص</div>
+          <div class="info-value">${patient.diagnosis}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">📅 تاريخ الدخول</div>
+          <div class="info-value">${patient.admissionDate}</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">💊 الأدوية</div>
+          <div class="info-value">${patient.medications}</div>
+        </div>
+      `;
+      
+      detailModal.classList.add('active');
+    }
+
+    // Add click events to nurse items
+    document.addEventListener('DOMContentLoaded', () => {
+      const nurseItems = document.querySelectorAll('.data-section:first-of-type .data-item');
+      nurseItems.forEach((item, index) => {
+        item.addEventListener('click', () => showNurseDetails(index));
+      });
+
+      const patientItems = document.querySelectorAll('.data-section:last-of-type .data-item');
+      patientItems.forEach((item, index) => {
+        item.addEventListener('click', () => showPatientDetails(index));
+      });
+    });
+
+    async function onConfigChange(config) {
+      document.getElementById('mainTitle').textContent = config.main_title || defaultConfig.main_title;
+      document.getElementById('hospitalName').textContent = config.hospital_name || defaultConfig.hospital_name;
+      document.getElementById('activeNursesLabel').textContent = config.active_nurses_label || defaultConfig.active_nurses_label;
+      document.getElementById('patientsLabel').textContent = config.patients_label || defaultConfig.patients_label;
+      document.getElementById('shiftsLabel').textContent = config.shifts_label || defaultConfig.shifts_label;
+      document.getElementById('alertsLabel').textContent = config.alerts_label || defaultConfig.alerts_label;
+      document.getElementById('loginTitle').textContent = config.login_title || defaultConfig.login_title;
+      document.getElementById('loginSubtitle').textContent = config.login_subtitle || defaultConfig.login_subtitle;
+      document.getElementById('usernameLabel').textContent = config.username_label || defaultConfig.username_label;
+      document.getElementById('passwordLabel').textContent = config.password_label || defaultConfig.password_label;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['hospital_name', config.hospital_name || defaultConfig.hospital_name],
+          ['active_nurses_label', config.active_nurses_label || defaultConfig.active_nurses_label],
+          ['patients_label', config.patients_label || defaultConfig.patients_label],
+          ['shifts_label', config.shifts_label || defaultConfig.shifts_label],
+          ['alerts_label', config.alerts_label || defaultConfig.alerts_label],
+          ['login_title', config.login_title || defaultConfig.login_title],
+          ['login_subtitle', config.login_subtitle || defaultConfig.login_subtitle],
+          ['username_label', config.username_label || defaultConfig.username_label],
+          ['password_label', config.password_label || defaultConfig.password_label]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a12c478b31ee16b',t:'MTc2MzU4NzM5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
